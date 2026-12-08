@@ -1,6 +1,6 @@
 # Exact Distortion and Query Complexity Bounds for Comparison-Based Fair Division
 
-![Zenodo DOI pending](https://img.shields.io/badge/Zenodo-DOI%20pending-lightgrey)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24963154.svg)](https://doi.org/10.5281/zenodo.24963154)
 
 Companion manuscript, exact rational verification suite, and end-to-end Lean 4 formalization for:
 

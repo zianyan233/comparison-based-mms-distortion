@@ -17,4 +17,5 @@ preferred-citation:
   year: 2026
   month: 12
   license: CC-BY-4.0
-  notes: "Preprint in Computer Science and Game Theory (cs.GT). Zenodo DOI pending."
+  doi: "10.5281/zenodo.24963154"
+  notes: "Preprint in Computer Science and Game Theory (cs.GT)."
