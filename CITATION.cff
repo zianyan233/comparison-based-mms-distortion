@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint when using the constructions or verification artifacts."
+title: "Exact Distortion and Query Complexity Bounds for Comparison-Based Fair Division"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Yuanhongde
+    orcid: "https://orcid.org/0009-0002-0915-1481"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Exact Distortion and Query Complexity Bounds for Comparison-Based Fair Division"
+  authors:
+    - family-names: Wang
+      given-names: Yuanhongde
+      orcid: "https://orcid.org/0009-0002-0915-1481"
+  year: 2026
+  month: 12
+  license: CC-BY-4.0
+  notes: "Preprint in Computer Science and Game Theory (cs.GT). Zenodo DOI pending."

@@ -1,0 +1,22 @@
+{
+  "title": "Exact Distortion and Query Complexity Bounds for Comparison-Based Fair Division",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "description": "We establish exact deterministic full-ranking distortion and query-complexity bounds for comparison-based fair division of indivisible chores and goods. A threshold and row-mixing lemma transfers cardinal existence guarantees to full-ranking distortion, implies exact distortion 1 for two agents at all item counts, and yields a finite item-count reduction to at most n^(2n) items. For three agents and nine items, exact deterministic distortion is 44/43 for chores and 40/39 for goods (a strict 4/1677 separation), while m <= 8 admits exact distortion 1 for both signs. For four agents and eleven chores, the strict ranking class used in the SODA 2027 lower bound of Lin, Liu, Tao, and Zhou has optimal distortion exactly 31/30, certified by an eight-inequality linear dual; for goods at (4,11), distortion is at least 21/20. For comparison query complexity of chore PROP1 and EF1, two agents require at most ceil(log2 m) + 2 comparisons (matching logarithmic lower bounds up to an additive constant), and a variable number of agents n >= 2 with m >= 2n requires Omega(n log(m/n)) comparisons. The repository includes exact Python certificates and a Lean 4 formalization.",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "fair division",
+    "comparison-based algorithms",
+    "maximin share",
+    "distortion",
+    "indivisible chores",
+    "query complexity",
+    "cs.GT"
+  ]
+}

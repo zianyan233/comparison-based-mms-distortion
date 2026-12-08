@@ -1,0 +1,34 @@
+BUILD_STATUS (comparison-based-mms-distortion)
+===========================================
+
+1. Python Exact Verifier
+   Command : OPENBLAS_NUM_THREADS=1 python3 -B scripts/verify.py | diff -u scripts/results.txt -
+   Status  : PASS (exit code 0, byte-identical to scripts/results.txt)
+   Lines   : scripts/verify.py (571 lines), scripts/results.txt (49 lines)
+
+2. Lean 4 End-to-End Formalization
+   Toolchain: Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   Command  : lake env lean -DwarningAsError=true lean/EndToEnd.lean
+   Status   : PASS (exit code 0, zero warnings, zero errors)
+   Lines    : lean/EndToEnd.lean (5267 lines)
+   Theorems : 96 public top-level theorems verified via #print axioms
+              - 95 using [propext, Classical.choice, Quot.sound]
+              - 1 using [propext, Quot.sound]
+              - 0 sorry / admit / custom axiom / Lean.ofReduceBool / Lean.trustCompiler
+   Log/Audit: lean/end_to_end_verification.log (103 lines), lean/END_TO_END_AUDIT.md (43 lines)
+
+3. LaTeX Manuscript Build
+   Compiler : pdfTeX / TeX Live 2023/Debian + BibTeX (2nd/3rd pdflatex pass)
+   Status   : PASS (11 pages, 357265 bytes)
+   Warnings : 0 errors, 0 undefined citations, 0 undefined references, 0 overfull hboxes, 0 underfull hboxes
+   Lines    : paper/main.tex (351 lines), paper/references.bib (77 lines)
+
+4. SHA-256 Checksums
+   b338c6916153df3c580a1d6269f49de3cc878b0aaea2a0d33a03020ed3c9d65b  paper/main.pdf
+   bc8ed16bf89b959bceb448e8ff39bff704e867a680f0468ee496c328b93fdb74  paper/main.tex
+   753dd40bcbcf87372ba99567743d598832096ecd6aed8baef8ce18256110aa52  paper/references.bib
+   b2fb51b06040dd77d39796ced90e118131d5ea61bb6a09d8192a0b21efbda80b  scripts/verify.py
+   742a7e0655e855f2d15e13d5dc220f334b67e24daabf0bd651bfa4fc0f3a0a8d  scripts/results.txt
+   77fe62b08a7f42837e0d1d16e533af762f5b067d650d4754675838b52479cb4f  lean/EndToEnd.lean
+   ba6d916605f13067f3bcd4c019f5bfc5aa2f9d4ec0f4d1ec69c31dd7bb9986a8  lean/end_to_end_verification.log
+   52a7f6c0d5d22024f3d0d98e0a1c8f74e56e20deae51d5aa4add59901317d0e8  lean/END_TO_END_AUDIT.md

@@ -1,0 +1,49 @@
+Three-agent chores: n=3, m=9, allocations=19683
+  base MMS=(43, 43, 43), cardinal optimum=44/43
+  boundary 1: MMS=(44, 43, 43), alpha*=1, optimum masks=(417, 10, 84)
+  boundary 2: MMS=(43, 44, 43), alpha*=1, optimum masks=(292, 194, 25)
+  boundary minimax=44/43, masks=(448, 56, 7)
+  common strict order: 512 subsets per agent
+  finite 1: MMS=(4400044551, 4300044617, 4300044449), alpha*=4400045129/4400044551, optimum masks=(73, 146, 292)
+  finite 2: MMS=(4300044551, 4400044617, 4300044449), alpha*=1466681704/1466681539, optimum masks=(7, 56, 448)
+  finite minimax=19360394519209784712/18920390371513520593, masks=(7, 56, 448)
+Three-agent goods: n=3, m=9, allocations=19683
+  base MMS=(40, 40, 40), cardinal optimum=40/39
+  boundary 1: MMS=(39, 40, 40), alpha*=1, optimum masks=(417, 10, 84)
+  boundary 2: MMS=(40, 39, 40), alpha*=1, optimum masks=(307, 72, 132)
+  boundary minimax=40/39, masks=(448, 56, 7)
+  common strict order: 512 subsets per agent
+  finite 1: MMS=(3900040455, 4000040521, 4000040970), alpha*=1300013485/1300013451, optimum masks=(417, 10, 84)
+  finite 2: MMS=(4000040455, 3900040521, 4000040970), alpha*=3900040521/3900040216, optimum masks=(7, 280, 224)
+  finite minimax=15600318640126938280/15210315410235143913, masks=(417, 10, 84)
+Four-agent goods: n=4, m=11, allocations=4194304
+  base MMS=(21, 21, 21, 21), cardinal optimum=21/20
+  boundary 1: MMS=(21, 21, 20, 21), alpha*=1, optimum masks=(816, 130, 1025, 76)
+  boundary 2: MMS=(21, 21, 21, 20), alpha*=1, optimum masks=(816, 130, 76, 1025)
+  boundary minimax=21/20, masks=(1552, 6, 448, 41)
+  common strict order: 2048 subsets per agent
+  finite 1: MMS=(2100086072, 2100086072, 2000084226, 2100084226), alpha*=333347371/333347160, optimum masks=(801, 130, 1040, 76)
+  finite 2: MMS=(2100086072, 2100086072, 2100084226, 2000084226), alpha*=333347371/333347160, optimum masks=(801, 130, 76, 1040)
+  finite minimax=1050042113/1000042113, masks=(801, 130, 1040, 76)
+Four-agent chores (v2): n=4, m=11, allocations=4194304
+  base MMS=(90, 90, 30, 30), cardinal optimum=31/30
+  boundary 1: MMS=(90, 90, 30, 31), alpha*=1, optimum masks=(656, 322, 37, 1032)
+  boundary 2: MMS=(90, 90, 31, 30), alpha*=1, optimum masks=(656, 322, 1056, 13)
+  boundary minimax=31/30, masks=(1536, 448, 56, 7)
+  common strict order: 2048 subsets per agent
+  finite 1: MMS=(9000369668, 9000369668, 3000125004, 3100125004), alpha*=3100126983/3100125004, optimum masks=(448, 56, 1536, 7)
+  finite 2: MMS=(9000369668, 9000369668, 3100125004, 3000125004), alpha*=3100126983/3100125004, optimum masks=(448, 56, 7, 1536)
+  finite minimax=775031251/750031251, masks=(448, 56, 1536, 7)
+SODA v2 full ranking class: benchmark masks=(1028, 1028, 76, 76)
+  universal allocation=(136, 7, 1296, 608), dual terms=8, exact class distortion=31/30
+Four-agent +/-1 grid: labeled profiles=279841, symmetry classes=76176, cardinal optima above 31/30=0
+All real (3,8) chores: partitions=966, feasible=368, pairs=21, triples=0
+  marked triples=0, needing further cuts=0, cuts=0, unresolved=0, exact distortion=1
+All real (3,8) goods: partitions=966, feasible=368, pairs=21, triples=0
+  marked triples=0, needing further cuts=0, cuts=0, unresolved=0, exact distortion=1
+All real (3,9) chores: partitions=3025, feasible=1224, pairs=1080, triples=91
+  marked triples=2457, needing further cuts=17, cuts=55, unresolved=0, exact distortion=44/43
+All real (3,9) goods: partitions=3025, feasible=1224, pairs=1038, triples=91
+  marked triples=2457, needing further cuts=19, cuts=46, unresolved=0, exact distortion=40/39
+Two-agent EF1/PROP1: ternary five-item profiles=59049, maximum comparisons=5
+Two-agent MMS: ternary five-item profiles=59049 per sign, all exact

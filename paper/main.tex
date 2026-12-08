@@ -1,0 +1,351 @@
+\documentclass[11pt,letterpaper]{article}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,array}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Exact Distortion and Query Complexity Bounds for Comparison-Based Fair Division},
+  pdfauthor={Yuanhongde Wang},
+  pdfsubject={Computer Science and Game Theory (cs.GT)},
+  pdfkeywords={fair division, comparison-based algorithms, maximin share, distortion, indivisible chores, query complexity}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\PiPart}{\Pi}
+\newcommand{\Comp}{\mathsf{Comp}}
+\newcommand{\EF}{\mathrm{EF1}}
+\newcommand{\PROP}{\mathrm{PROP1}}
+\newcommand{\MMS}{\mathrm{MMS}}
+\newcommand{\bin}{\mathrm{Bin}}
+
+\raggedbottom
+
+\title{Exact Distortion and Query Complexity Bounds for Comparison-Based Fair Division}
+\author{Yuanhongde Wang\thanks{Generative AI assisted in preparing the manuscript, Python verification scripts, and Lean~4 formalization. Exact finite arithmetic and polyhedral certificates are verified in Python, and core theorems are mechanically checked in Lean~4.}\\[3pt]
+\small ORCID \href{https://orcid.org/0009-0002-0915-1481}{0009-0002-0915-1481}}
+\date{December 8, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish exact deterministic full-ranking distortion and comparison-query complexity bounds for fair division of indivisible chores and goods under additive preferences. First, a threshold and row-mixing lemma transfers absolute cardinal maximin share (MMS) existence bounds to full-ranking comparison distortion in both models, implies exact distortion $1$ for two agents at every item count, yields a finite reduction $\sup_m D_{n,m}=D_{n,n^{2n}}$ for chores, and explains why beating $31/30$ in comparison distortion requires improving the underlying cardinal impossibility constant. Second, for three agents we prove exact deterministic distortion $1$ for at most eight items (both signs), $44/43$ for nine chores, and $40/39$ for nine goods under reciprocal loss, giving a strict $4/1677$ goods--chores separation at $(n,m)=(3,9)$. Third, for four agents and eleven chores, we prove that the strict ranking class used in the SODA~2027 lower bound of Lin, Liu, Tao, and Zhou has optimal distortion \emph{exactly} $31/30$, certified by an eight-inequality dual, and we establish a $21/20$ lower bound for four agents and eleven goods. Finally, for chore $\PROP$ and $\EF$ query complexity, we show that two agents need at most $\lceil\log_2 m\rceil+2$ comparisons (matching logarithmic lower bounds up to an additive constant), whereas variable $n\ge2$ and $m\ge2n$ require $\Omega(n\log(m/n))$ deterministic comparisons.
+\end{abstract}
+
+\section{Model, benchmarks, and summary of results}\label{sec:intro}
+
+Let $N=\{1,\ldots,n\}$ be a set of $n\ge2$ agents and $M=\{1,\ldots,m\}$ a set of $m\ge1$ indivisible items. An \emph{allocation} is a labeled, disjoint, exhaustive $n$-partition $X=(X_1,\ldots,X_n)\in\PiPart_n(M)$ of $M$, where empty bundles are allowed. Each agent $i\in N$ has a nonnegative additive cost function $c_i:2^M\to\mathbb{R}_{\ge0}$ for chores (or nonnegative additive value function $v_i:2^M\to\mathbb{R}_{\ge0}$ for goods). In the comparison-based model of Lin, Liu, Tao, and Zhou~\cite{LLTZ27}, an algorithm does not observe cardinal weights directly and instead queries a bundle comparison oracle $\Comp_i(X,Y)$ for arbitrary subsets $X,Y\subseteq M$ (possibly overlapping), which returns $X$ if $c_i(X)\le c_i(Y)$ and $Y$ otherwise (with the analogous weak-order comparison for goods). Because both orientations $(X,Y)$ and $(Y,X)$ may be queried, unrestricted comparison access determines each agent's entire weak order on $2^M$.
+
+For a cardinal chore profile $J=(c_1,\ldots,c_n)$, agent $i$'s maximin share ($\MMS$) benchmark and the normalized instance optimum are
+\[
+  \mu_i(J)=\min_{P\in\PiPart_n(M)}\max_{j\in N} c_i(P_j),\qquad
+  \rho(X,J)=\max\Bigl\{1,\max_{i\in N}\frac{c_i(X_i)}{\mu_i(J)}\Bigr\},\qquad
+  \alpha^*(J)=\min_{X\in\PiPart_n(M)}\rho(X,J),
+\]
+where a zero chore benchmark $\mu_i(J)=0$ implies an identically zero cost row $c_i\equiv0$ and contributes $1$ to $\rho(X,J)$. For goods, let $\nu_i(J)=\max_{P\in\PiPart_n(M)}\min_{j\in N} v_i(P_j)$, and define the reciprocal loss $\rho_g(X,J)=\inf\{\lambda\ge1:\lambda v_i(X_i)\ge\nu_i(J)\text{ for all }i\}$ (where $\nu_i(J)=0$ imposes no restriction and $v_i(X_i)=0<\nu_i(J)$ gives infinite loss), with $\alpha_g^*(J)=\min_X\rho_g(X,J)$. Under this reciprocal convention, larger loss is worse in both models and a $39/40$-$\MMS$ goods guarantee corresponds to loss $40/39$.
+
+Following~\cite[Def.~4.11]{LLTZ27}, two profiles are comparison-indistinguishable if they induce the same tuple $R$ of weak orders on $2^M$; write $C(R)$ for the compatibility class of nonnegative additive profiles inducing $R$. The worst-case distortion of a deterministic full-ranking rule $f$ at size $(n,m)$ is
+\[
+  D(f)=\sup_{R}\sup_{J\in C(R)}\frac{\rho(f(R),J)}{\alpha^*(J)},
+\]
+and $D_{n,m}=\inf_f D(f)$ (or $D_{n,m}^g$ for goods), where computation and query count are unrestricted and $f$ may choose an optimal allocation independently on each class $C(R)$.
+
+\begin{table}[t]
+\centering
+\caption{Summary of optimal deterministic full-ranking distortion bounds.}
+\label{tab:summary}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Domain & Optimal deterministic distortion \\
+\midrule
+Two agents, any $m$, chores or goods & $1$ \\
+Three agents, $m\le8$, chores or goods & $1$ \\
+Three agents, $m=9$, chores & $44/43$ \\
+Three agents, $m=9$, goods (reciprocal loss) & $40/39$ \\
+Three agents, unrestricted $m$, chores & $[44/43,\,19/18]$ \\
+Three agents, unrestricted $m$, goods & $[40/39,\,12/11]$ \\
+Four agents, $m=11$, chores (SODA v2 ranking $R_{\mathrm{v2}}$) & $31/30$ \\
+Four agents, $m=11$, goods (worst ranking) & $\ge21/20$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:summary} summarizes our distortion bounds. Lin et al.~\cite{LLTZ27} established a $44/43$ lower bound for $n=3$ chores (already in v1) and a $31/30$ lower bound for $n=4$ chores (in v2), leaving general chore distortion between $31/30$ and $13/11$ via the cardinal bound of Huang and Segal-Halevi~\cite{HS23} (and $20/17$ for $n=4$). Our results make several parts of this picture tight:
+\begin{enumerate}
+\item \textbf{Cardinal-to-comparison transfer (Section~\ref{sec:transfer}).} A threshold and row-mixing lemma equates $\min_X\sup_{J\in C(R)}\rho(X,J)$ with $\sup_{J\in C(R)}\alpha^*(J)$, recovers~\cite[Obs.~4.13]{LLTZ27}, transfers known cardinal existence bounds ($19/18$ for $n=3$ chores and $11/12$ for $n=3$ goods~\cite{FN22}), proves $D_{2,m}=D_{2,m}^g=1$ for every $m$, reduces unrestricted chore distortion at fixed $n$ to $m=n^{2n}$, and shows that any comparison lower bound strictly above $31/30$ would also improve the known cardinal impossibility constant.
+\item \textbf{Tight small-$n$ bounds and goods--chores separation (Sections~\ref{sec:lower} and~\ref{sec:nine}).} Using strict perturbations of cardinal obstructions of Feige, Sapir, and Tauber~\cite{FST21} and Ezra and Garbuz~\cite{EG26}, together with an exact polyhedral certificate over all real nonnegative inputs for $(3,8)$ and $(3,9)$, we determine $D_{3,m}=D_{3,m}^g=1$ for $m\le8$, $D_{3,9}=44/43$, and $D_{3,9}^g=40/39$. This exhibits a strict $4/1677$ goods--chores separation at the same $(n,m)=(3,9)$, and gives a $21/20$ lower bound at $(4,11)$ for goods.
+\item \textbf{Exact distortion on the SODA v2 ranking (Section~\ref{sec:v2}).} For the strict ranking $R_{\mathrm{v2}}$ used in~\cite[Lemma~4.14]{LLTZ27}, we prove that optimal distortion is \emph{exactly} $31/30$ via an explicit allocation and an eight-inequality linear dual. Outside $R_{\mathrm{v2}}$, an exhaustive check over the $23^4=279{,}841$ profiles in the $\pm1$ single-item grid around the base finds no instance with $\alpha^*>31/30$.
+\item \textbf{Query complexity for $\EF$ and $\PROP$ (Section~\ref{sec:query}).} For $n=2$ chores, binary prefix search finds an $\EF$ (hence $\PROP$) allocation in at most $\lceil\log_2 m\rceil+2$ queries, within an additive constant of the $\lceil\log_2(m/2)\rceil$ and $\lceil\log_2(m/4)\rceil$ lower bounds sharpening~\cite[App.~B]{LLTZ27}. For variable $n\ge2$ and $m\ge2n$, we prove an $\Omega(n\log(m/n))$ deterministic comparison lower bound for chore $\PROP$ (and thus $\EF$), strengthening the $\Omega(\log(m/n))$ bound of~\cite{LLTZ27} and matching the order of Feige's goods communication bound~\cite{Feige24}.
+\end{enumerate}
+
+For context, recent asymptotic results show that chore $\MMS$ approximation tends to $1$ as $n\to\infty$~\cite{LLTWZ26}, while Feige and Grinberg~\cite{FG26} proved asymptotic cardinal impossibility $1+\Omega(1/\log n)$ with explicit coefficient $1/96$; neither yields a constant strictly above $31/30$. For query complexity at fixed $n$, logarithmic upper bounds are known for goods $\PROP$~\cite{BLLST24,YS26}, chore $\PROP$ in $O(n^3\log m)$ queries and contiguous chore $\PROP$ in $O(n^5\log m)$ queries~\cite{LLTZ27}, and general additive $\EF$ in $O(n^8\log m)$ queries for both signs~\cite{LLTZ26ef1}.
+
+\section{Threshold transfer, two agents, and finite item reduction}\label{sec:transfer}
+
+The key structural link between cardinal $\MMS$ existence and comparison-based distortion is that acceptability at any absolute loss $q\ge1$ forms an initial segment of each agent's bundle ranking.
+
+\begin{lemma}[Threshold and row-mixing lemma]\label{lem:threshold}
+Let $R$ be a realizable full ranking on $(n,m)$ and let $q\ge1$. Then
+\[
+  \min_{X\in\PiPart_n(M)}\sup_{J\in C(R)}\rho(X,J)=\sup_{J\in C(R)}\alpha^*(J),
+\]
+and the same identity holds for goods under reciprocal loss $\rho_g$ and $\alpha_g^*$. Moreover, for any nonempty subset $F\subseteq C(R)$, there exists a single profile $J_0\in C(R)$ whose $i$-th row equals the $i$-th row of some profile in $F$ such that an allocation $X$ has loss at most $q$ on $J_0$ if and only if it has loss at most $q$ on every $J\in F$.
+\end{lemma}
+
+\begin{proof}
+Order the $2^m$ subsets from best to worst for agent $i$ under $R_i$ (smallest to largest cost for chores; largest to smallest value for goods). For any $J\in C(R)$, the bundles $S$ with $c_i(S)\le q\mu_i(J)$ (or $q v_i(S)\ge\nu_i(J)$ for goods) form a downward-closed initial segment of $R_i$ respecting tie classes. Because $2^M$ is finite, the collection of these segments over $J\in F$ is finite and totally ordered by inclusion, so it attains a minimum segment realized by some $J^{(i)}\in F$. Combining these rows produces $J_0=(c_1^{(1)},\ldots,c_n^{(n)})\in C(R)$, since agents' rows vary independently and $\mu_i(J_0)=\mu_i(J^{(i)})$. An allocation $X$ satisfies $c_i(X_i)\le q\mu_i(J_0)$ for all $i$ if and only if $X_i$ lies in the minimum segment for each $i$, which is equivalent to $c_i(X_i)\le q\mu_i(J)$ for all $J\in F$ and all $i$.
+
+Taking $F=C(R)$, if $\sup_{J\in C(R)}\alpha^*(J)\le q$, then $J_0$ admits an allocation $X$ with $\rho(X,J_0)\le q$, hence $\sup_{J\in C(R)}\rho(X,J)\le q$. Combining this with the trivial inequality $\min_X\sup_J\rho(X,J)\ge\sup_J\min_X\rho(X,J)$ proves the equality. Once each agent's $\MMS$ partition is identified by enumerating $\PiPart_n(M)$ via $R_i$, testing whether a bundle is universally acceptable at rational $q$ reduces to linear-inequality feasibility with the comparisons of $R_i$ and a fixed benchmark bundle.
+\end{proof}
+
+Lemma~\ref{lem:threshold} has three immediate consequences. First, since $\alpha^*(J)\ge1$, any family $F\subseteq C(R)$ forcing normalized distortion $\min_X\sup_{J\in F}\rho(X,J)/\alpha^*(J)>q$ forbids every $X$ from having absolute loss at most $q$ on all of $F$, so row-mixing yields a single cardinal profile $J_0\in C(R)$ with $\alpha^*(J_0)>q$. In particular, any chore comparison lower bound strictly above $31/30$ would also raise the best known cardinal impossibility constant above $31/30$. Second, at $q=1$, the worst block of every partition and the minimum over partitions depend only on $R_i$, so the exact-$\MMS$ bundles form the same segment across $C(R)$, recovering~\cite[Obs.~4.13]{LLTZ27}. Third, since $\rho(X,J)/\alpha^*(J)\le\rho(X,J)$, any cardinal guarantee $\alpha^*(J)\le q$ transfers directly to full-ranking distortion $q$, giving $D_{3,m}\le 19/18$ and $D_{3,m}^g\le 12/11$~\cite{FN22}.
+
+\begin{proposition}[Two agents]\label{prop:two}
+For every $m\ge1$, deterministic full-ranking distortion satisfies $D_{2,m}=D_{2,m}^g=1$.
+\end{proposition}
+
+\begin{proof}
+For chores, agent~$1$ uses bundle comparisons to select a partition $(S,M\setminus S)$ minimizing $\max\{c_1(S),c_1(M\setminus S)\}$ and presents $\{S,M\setminus S\}$ to agent~$2$, who chooses her cheaper bundle. Agent~$1$ receives cost at most $\mu_1(J)$, while agent~$2$ incurs at most $c_2(M)/2\le\mu_2(J)$. For goods, agent~$1$ maximizes $\min\{v_1(S),v_1(M\setminus S)\}$ and agent~$2$ takes her preferred bundle, worth at least $v_2(M)/2\ge\nu_2(J)$. Thus $\rho(X,J)=\alpha^*(J)=1$ everywhere.
+\end{proof}
+
+\begin{proposition}[Finite item reduction]\label{prop:finite-red}
+For every fixed $n\ge2$, $\sup_{m\ge1} D_{n,m}=D_{n,n^{2n}}$ for chores.
+\end{proposition}
+
+\begin{proof}
+Clearly $D_{n,m}\le\sup_{m'}D_{n,m'}$, and padding with zero-cost chores preserves all bundle costs, rankings, $\MMS$ benchmarks, and normalized distortion, so $D_{n,m}\le D_{n,m'}$ for $m\le m'$. Conversely, fix any $m\ge1$, any realizable ranking $R$ on $(n,m)$, and any $q\ge1$ strictly below $\inf_X\sup_{J\in C(R)}\rho(X,J)/\alpha^*(J)$. For each $i\in N$, the bundles acceptable at absolute loss $q\alpha^*(J)$ form an initial segment of $R_i$; choose $J_i\in C(R)$ minimizing this segment. Any allocation meeting $q\alpha^*(J_i)$ for all $i$ would meet $q\alpha^*(J)$ for all $J\in C(R)$, so no allocation achieves loss $\le q\alpha^*(J_i)$ simultaneously for $J_1,\ldots,J_n$.
+
+Pick one common personal $\MMS$ partition $P^{(i)}$ for each $i\in N$ (determined by $R_i$ via Observation~4.13) and one optimal allocation $A^{(i)}$ attaining $\alpha^*(J_i)$ for each $i\in N$. Merge items having identical membership tuples across these $2n$ partitions. There are $m'\le n^{2n}$ nonempty merged classes (pad with common zero chores to reach $n^{2n}$). Every subset of merged classes corresponds to a union of blocks in $M$, so the restricted profiles $\tilde J_1,\ldots,\tilde J_n$ remain comparison-indistinguishable under a common ranking $\tilde R$. Grouping restricts available partitions and allocations while preserving the witnesses $P^{(i)}$ and $A^{(i)}$, so $\mu_i(\tilde J_i)=\mu_i(J_i)$ and $\alpha^*(\tilde J_i)=\alpha^*(J_i)$. Any allocation of the $n^{2n}$ items expands to an allocation on $M$, so it still exceeds $q\alpha^*(\tilde J_i)$ for some $i$. Letting $q$ approach the supremum over $R$ and $m$ gives $\sup_m D_{n,m}\le D_{n,n^{2n}}$.
+\end{proof}
+
+\section{Exact indistinguishability and lower-bound certificates}\label{sec:lower}
+
+To construct strict comparison-indistinguishable lower bounds, we start from four cardinal base profiles: the $(3,9)$ chore and good profiles of Feige, Sapir, and Tauber~\cite{FST21} and the $(4,11)$ chore and good profiles of Ezra and Garbuz~\cite{EG26}. Their singleton weights (with items numbered $1,\ldots,m$) are listed in Table~\ref{tab:bases}. In the four-agent profiles, the agent order is $(A,A,B,B)$ for chores and $(G,G,H,H)$ for goods.
+
+\begin{table}[t]
+\centering
+\caption{Base singleton rows for the $(3,9)$ and $(4,11)$ lower-bound families.}
+\label{tab:bases}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Domain & Row & Singleton weights in item order $1,\ldots,m$ \\
+\midrule
+3 chores & $R$ & $6, 15, 22, 26, 10, 7, 12, 19, 12$ \\
+         & $C$ & $6, 15, 23, 26, 10, 8, 11, 18, 12$ \\
+         & $U$ & $6, 16, 22, 27, 10, 7, 11, 18, 12$ \\
+\midrule
+3 goods  & $R$ & $1, 16, 23, 26, 4, 10, 12, 19, 9$ \\
+         & $C$ & $1, 16, 22, 26, 4, 9, 13, 20, 9$ \\
+         & $U$ & $1, 15, 23, 25, 4, 10, 13, 20, 9$ \\
+\midrule
+4 chores & $A$ ($\times2$) & $19, 40, 31, 37, 16, 37, 25, 40, 25, 31, 59$ \\
+         & $B$ ($\times2$) & $7, 15, 9, 13, 5, 13, 8, 15, 8, 9, 18$ \\
+\midrule
+4 goods  & $G$ ($\times2$) & $1, 17, 3, 10, 1, 10, 7, 7, 7, 3, 18$ \\
+         & $H$ ($\times2$) & $1, 14, 5, 10, 1, 9, 6, 7, 7, 5, 19$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each base profile, we define two boundary profiles $J_1$ and $J_2$ by editing a single coordinate $(i,j)$ by $+1$ (chores) or $-1$ (goods), as specified in Table~\ref{tab:boundaries}. A bundle is represented by its integer bitmask $s=\sum_{j\in S}2^{j-1}$.
+
+\begin{table}[t]
+\centering
+\caption{Boundary edits, personal $\MMS$, exact-$\MMS$ witnesses ($\alpha^*=1$), and base optima.}
+\label{tab:boundaries}
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Domain & Base $\MMS$ & Base $\alpha^*$ & Edit for $J_1$ & Edit for $J_2$ & Witness $J_1$ & Witness $J_2$ \\
+\midrule
+3 chores & $43,43,43$ & $44/43$ & $+1$ at $(1,2)$ & $+1$ at $(2,1)$ & $(417,10,84)$ & $(292,194,25)$ \\
+3 goods  & $40,40,40$ & $40/39$ & $-1$ at $(1,2)$ & $-1$ at $(2,1)$ & $(417,10,84)$ & $(307,72,132)$ \\
+4 chores & $90,90,30,30$ & $31/30$ & $+1$ at $(4,7)$ & $+1$ at $(3,7)$ & $(656,322,37,1032)$ & $(656,322,1056,13)$ \\
+4 goods  & $21,21,21,21$ & $21/20$ & $-1$ at $(3,2)$ & $-1$ at $(4,2)$ & $(816,130,1025,76)$ & $(816,130,76,1025)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Strict common refinement and boundary transfer]\label{lem:refine}
+Let $J_1,J_2$ be any pair from Table~\ref{tab:boundaries} with $m$ items and base $\alpha^*=L$, and put $L_2=2^m$. Define
+\[
+  P_{ij}=L_2(J_{1,ij}+J_{2,ij})+2^{j-1},\qquad
+  F_{\ell,ij}(K)=K\,J_{\ell,ij}+P_{ij}\quad (\ell\in\{1,2\},\;K\ge1).
+\]
+Then for every integer $K\ge1$, $F_1(K)$ and $F_2(K)$ are positive integer profiles inducing the exact same strict subset order as $P$ on $2^M$, and
+\[
+  \lim_{K\to\infty}\min_{X\in\PiPart_n(M)}\max_{\ell\in\{1,2\}}\frac{\rho(X,F_\ell(K))}{\alpha^*(F_\ell(K))}
+  =\min_{X\in\PiPart_n(M)}\max_{\ell\in\{1,2\}}\rho(X,J_\ell)=L
+\]
+(and similarly with $\rho_g,\alpha_g^*$ for goods). Consequently, the strict ranking class $C(R_P)$ has distortion at least $L$.
+\end{lemma}
+
+\begin{proof}
+For each agent $i$, $J_{1,i}$ and $J_{2,i}$ are integer vectors differing by at most $1$ in a single coordinate. Hence for any subsets $S,T\subseteq M$, the differences $J_{1,i}(S)-J_{1,i}(T)$ and $J_{2,i}(S)-J_{2,i}(T)$ differ by at most $1$, so they cannot have strictly opposite signs. Whenever $(J_{1,i}+J_{2,i})(S)\ne(J_{1,i}+J_{2,i})(T)$, the term $L_2(J_{1,i}+J_{2,i})$ exceeds the entire range $[0,L_2-1]$ of the binary-weight term $\sum_{j\in S}2^{j-1}$ and agrees in sign with both $J_{1,i}(S)-J_{1,i}(T)$ and $J_{2,i}(S)-J_{2,i}(T)$ (including when one of them is $0$). When $(J_{1,i}+J_{2,i})(S)=(J_{1,i}+J_{2,i})(T)$, both $J_{1,i}$ and $J_{2,i}$ tie on $(S,T)$, and the binary weights $\sum_{j\in S}2^{j-1}$ strictly separate all distinct subsets. Thus $P$, $F_1(K)$, and $F_2(K)$ induce the same strict linear order on $2^M$ for every $K\ge1$.
+
+For the personal $\MMS$ certificates of Table~\ref{tab:bases}, arranging the nine items in a $3\times3$ row-major grid gives equal block sums for rows ($R$), columns ($C$), and $(\{2,4\},\{3,5,7\},\{1,6,8,9\})$ ($U$)~\cite{FST21}. For four agents, $(123,456,789,\{10,11\})$ is uniform for $A,G$ and $(\{4,7,10\},\{1,5,11\},\{2,8\},\{3,6,9\})$ is uniform for $B,H$~\cite{EG26}. Editing one coordinate by $+1$ (chores) or $-1$ (goods) from base share $u$ changes the row sum to $nu\pm1$, forcing $\mu_i(J_\ell)=u\pm1$ (attained by the same partition), while unedited rows keep share $u$. Direct evaluation of the witness masks in Table~\ref{tab:boundaries} (or $(641,322,1028,56)$ and $(641,322,56,1028)$ from~\cite{LLTZ27} for four chores) verifies $\alpha^*(J_1)=\alpha^*(J_2)=1$. Exhaustive evaluation over all $3^9$ or $4^{11}$ allocations confirms that every allocation incurs at least base loss $L$ on at least one unedited row across $J_1,J_2$ (and attains $L$ simultaneously). Dividing $F_\ell(K)$ by $K$ preserves $\rho$ and $\alpha^*$; since $\mu_i(J_\ell)>0$ and finite-loss allocations exist for goods (eliminating empty bundles in the limit), continuity of finite extrema yields the limit $L$.
+\end{proof}
+
+At $K=10^8$, exact rational evaluation of $\min_X\max_{\ell\in\{1,2\}}\rho(X,F_\ell(K))/\alpha^*(F_\ell(K))$ yields
+\begin{align*}
+  \text{3 chores:}\quad &\frac{19360394519209784712}{18920390371513520593} \approx 1.02325555<44/43,\\
+  \text{3 goods:}\quad  &\frac{15600318640126938280}{15210315410235143913} \approx 1.02564070<40/39,\\
+  \text{4 chores:}\quad &\frac{775031251}{750031251} \approx 1.03333194<31/30,\\
+  \text{4 goods:}\quad  &\frac{1050042113}{1000042113} \approx 1.04999790<21/20.
+\end{align*}
+In particular, $D_{4,11}^g\ge 21/20>31/30$ even at a finite scale ($1050042113/1000042113>31/30$). Note that the four-chore finite fraction at $K=10^8$ lies strictly below $31/30$; the next section proves that $31/30$ is in fact the exact supremum of the entire ranking class.
+
+\section{The exact limit of the SODA v2 four-chore ranking}\label{sec:v2}
+
+Let $R_{\mathrm{v2}}$ be the strict full ranking induced by $P$ in the four-chore construction of Section~\ref{sec:lower}. This is the ranking class analyzed in~\cite[Lemma~4.14]{LLTZ27}.
+
+\begin{theorem}\label{thm:v2-exact}
+Restricted to the ranking class $C(R_{\mathrm{v2}})$, optimal deterministic distortion is \emph{exactly} $31/30$. Specifically, the fixed allocation
+\[
+  X^*=(136,7,1296,608)=(\{4,8\},\{1,2,3\},\{5,9,11\},\{6,7,10\})
+\]
+satisfies $\rho(X^*,J)<31/30$ for every $J\in C(R_{\mathrm{v2}})$, while $\sup_{J\in C(R_{\mathrm{v2}})}\rho(X,J)/\alpha^*(J)\ge 31/30$ for every allocation $X$.
+\end{theorem}
+
+\begin{proof}
+The lower bound follows from Lemma~\ref{lem:refine}. For the upper bound, exhaustive optimization on $P$ identifies the unique $\MMS$ threshold bundles $(T_1,T_2,T_3,T_4)=(1028,1028,76,76)$. By Observation~4.13 (Lemma~\ref{lem:threshold} at $q=1$), every $J=(c_1,c_2,c_3,c_4)\in C(R_{\mathrm{v2}})$ satisfies $\mu_i(J)=c_i(T_i)$ for all $i\in\{1,2,3,4\}$. In $R_{\mathrm{v2}}$, agents~$1$ and~$2$ rank $X^*_1=136$ and $X^*_2=7$ at or below $1028$, so $c_1(X^*_1)\le\mu_1(J)$ and $c_2(X^*_2)\le\mu_2(J)$. Agent~$4$ shares agent~$3$'s strict ranking $R_{\mathrm{v2},3}=R_{\mathrm{v2},4}$ and ranks $X^*_4=608$ strictly below $1296$, so $c_4(608)<c_4(1296)$.
+
+\begin{table}[t]
+\centering
+\caption{Eight strict comparisons $u\prec v$ in $R_{\mathrm{v2},3}=R_{\mathrm{v2},4}$ certifying $30e_{1296}\le 31e_{76}$.}
+\label{tab:dual}
+\small
+\begin{tabular}{@{}rrr@{\qquad}rrr@{}}
+\toprule
+$u$ & $v$ & $w$ & $u$ & $v$ & $w$ \\
+\midrule
+$18$  & $33$  & $12$ & $386$  & $525$ & $12$ \\
+$3$   & $12$  & $6$  & $1297$ & $194$ & $18$ \\
+$129$ & $276$ & $5$  & $1584$ & $78$  & $8$  \\
+$400$ & $73$  & $1$  & $1824$ & $91$  & $4$  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To bound $c_3(1296)$ against $\mu_3(J)=c_3(76)$ (and likewise $c_4(1296)$ against $\mu_4(J)=c_4(76)$), write $e_s\in\{0,1\}^{11}$ for the incidence vector of mask $s$. Table~\ref{tab:dual} lists eight pairs $(u_k,v_k)$ with $u_k\prec v_k$ in $R_{\mathrm{v2},3}=R_{\mathrm{v2},4}$ and positive integer weights $w_k$. Direct coordinatewise summation over all eleven items verifies the identity
+\[
+  \sum_{k=1}^{8} w_k\,(e_{v_k}-e_{u_k}) = 31\,e_{76}-30\,e_{1296}.
+\]
+Taking the inner product with any additive cost row $c_i$ ($i\in\{3,4\}$) satisfying $c_i(u_k)<c_i(v_k)$ gives $31c_i(76)-30c_i(1296)>0$, hence $c_3(1296)<\frac{31}{30}\mu_3(J)$ and $c_4(608)<c_4(1296)<\frac{31}{30}\mu_4(J)$. Thus $\rho(X^*,J)<31/30$ for every $J\in C(R_{\mathrm{v2}})$, and dividing by $\alpha^*(J)\ge1$ gives distortion at most $31/30$. Notice that the identity also bounds every profile in the weak-order closure of $C(R_{\mathrm{v2}})$ provided the limiting partition still attains $\mu_i(J)=c_i(T_i)$.
+\end{proof}
+
+\paragraph{Search outside $R_{\mathrm{v2}}$.}
+To test whether small perturbations of the base $(A,A,B,B)$ yield a larger obstruction on another ranking, we independently kept or modified a single item by $\pm1$ in each of the four rows, producing $23^4=279{,}841$ labeled profiles ($276^2=76{,}176$ symmetry pairs). For every row we computed its exact $\MMS$, collected all bundles with $30c(S)\le 31\mu$, and tested whether two disjoint passing $A$-bundles complement two disjoint passing $B$-bundles. All $76{,}176$ pairs admit a $31/30$-$\MMS$ allocation, so no family drawn from this $\pm1$ grid—even across distinct rankings—forces distortion above $31/30$ (and by Lemma~\ref{lem:threshold}, no single profile in the grid has $\alpha^*>31/30$). Exploratory solver-limited samples at $(3,10)$ (6,000 and 12,000 partition/marking choices for targets $31/30$ and $44/43$) also found no strict chore witness; the unrestricted three-agent and global four-agent chore optima remain open.
+
+\section{Exhaustive polyhedral proof for three agents and nine items}\label{sec:nine}
+
+\begin{theorem}\label{thm:three-nine}
+For $n=3$ agents:
+\begin{enumerate}
+\item $D_{3,m}=D_{3,m}^g=1$ for every $m\le8$.
+\item $D_{3,9}=44/43$ for chores and $D_{3,9}^g=40/39$ for goods.
+\end{enumerate}
+Consequently, at $(n,m)=(3,9)$, comparison distortion strictly separates chores from goods by $40/39-44/43=4/1677$.
+\end{theorem}
+
+Feige, Sapir, and Tauber~\cite[Thm.~3 and discussion]{FST21} proved the $39/40$ cardinal goods bound at $(3,9)$ and reported a computer verification of $44/43$ for nine chores without details. We supply a complete, self-contained polyhedral proof of both cardinal upper bounds (covering ties, zeros, and arbitrary real weights), which transfers to full-ranking distortion via Lemma~\ref{lem:threshold} and matches the lower bounds of Lemma~\ref{lem:refine}.
+
+\paragraph{Reduction to sorted rows with uniform partitions.}
+Fix $m=9$ (for $m\le8$, pad with $9-m$ zero-valued items; at $m=8$ we work on the $g_9=0$ face of threshold $1$). Given any nonnegative three-agent profile, ignore any vacuous row with $\MMS=0$ (for chores, $c_i\equiv0$; for goods, $\nu_i=0$ is trivial). For every positive row, scale costs or values so that $\MMS=1$. On an $\MMS$ partition of that agent, increase chore costs inside blocks until every block has weight~$1$, or decrease good values inside blocks until every block has value~$1$, preserving nonnegativity. For chores, if any block is empty, move single items into empty blocks from blocks of size at least $2$ (possible since $9\ge3$); for goods, $\nu_i=1>0$ already forces nonempty blocks. Each modified row has total weight~$3$ and $\MMS=1$ attained by a nonempty three-partition $P_i=(p_{i,1},p_{i,2},p_{i,3})$ with all block weights equal to~$1$.
+
+Next, sort each agent's row separately in nonincreasing order $x_1\ge x_2\ge\cdots\ge x_9\ge0$, treating item ranks $1,\ldots,9$ as common names. Any allocation of ranks pulls back to an allocation of actual items with at least as good a guarantee for every agent: for chores, iterate ranks from $9$ down to $1$ and give the owner of rank~$j$ her cheapest remaining original item (at most $9-j$ items were taken, so at least one item of cost $\le x_j$ remains); for goods, iterate from $1$ up to $9$ and give the owner her most valuable remaining item. Thus it suffices to prove existence of an acceptable allocation (weight $\le r=44/43$ for chores, or $\ge r=39/40$ for goods) for every triple of sorted rows admitting equal-weight partitions $P_1,P_2,P_3$.
+
+\paragraph{Two reductions and gap-coordinate polytopes.}
+Two structural observations prune the search over partition triples:
+\begin{enumerate}
+\item \emph{Two-part complement reduction.} Suppose block $S\in P_i$ and agent $j\ne i$ can split $M\setminus S$ into two acceptable bundles. If agent $k\notin\{i,j\}$ accepts $S$, give $S$ to $k$, let $i$ split $M\setminus S$ using her two remaining blocks of $P_i$ (both weight~$1$), and let $j$ choose her preferred half (acceptable since $M\setminus S$ splits into two acceptable parts for $j$). If $k$ rejects $S$, give $S$ to $i$, let $j$ split $M\setminus S$, and let $k$ choose; $k$'s average on $M\setminus S$ is $(3-w_k(S))/2$, which is $<r$ for chores when $w_k(S)>r$ and $>r$ for goods when $w_k(S)<r$. Hence any counterexample forbids such $(S,j)$.
+\item \emph{Unique marked block.} By averaging against $3/3=1$, each of the other two agents accepts at least one block of $P_i$. If they could take distinct acceptable blocks, $i$ could take the third block (weight~$1$). Hence in any counterexample, each $P_i$ has a unique \emph{marked} block $p_{i,m_i}$ acceptable to another agent, and both other agents must \emph{strictly} reject the other two blocks of $P_i$.
+\end{enumerate}
+
+For a sorted row $x_1\ge\cdots\ge x_9\ge0$, set $g_j=x_j-x_{j+1}\ge0$ ($x_{10}=0$). Letting $a_{s,j}=|s\cap\{1,\ldots,j\}|$, bundle $s$ has weight $a_s^\top g$. For a partition $P=(p_1,p_2,p_3)$, the normalized row polytope is the compact polytope
+\[
+  \mathcal{P}(P)=\{g\in\mathbb{R}_{\ge0}^9:\;a_{p_1}^\top g=a_{p_2}^\top g=a_{p_3}^\top g=1\}.
+\]
+Because $p_1,p_2,p_3$ are disjoint and nonempty, the constraint matrix has rank~$3$, and every vertex has at most three positive coordinates. Enumerating all $\binom{9}{3}=84$ supports, taking the cross product of the restricted vectors $a_{p_1}-a_{p_2}$ and $a_{p_2}-a_{p_3}$, orienting into $\mathbb{R}_{\ge0}^9$, and normalizing by $a_{p_1}^\top g>0$ enumerates every vertex (including degenerate ones). A bundle is universally acceptable on a polytope iff it is acceptable at every vertex.
+
+\paragraph{Strict inequalities and case elimination.}
+For chores, strict rejection of bundle $s$ requires $d_s(g)=43a_s^\top g-44a_{p_1}^\top g>0$; for goods, $d_s(g)=39a_{p_1}^\top g-40a_s^\top g>0$. Given a polytope closure and a new constraint $d_s>0$, we intersect the closure with $d_s\ge0$: we retain vertices with $d_s\ge0$ and, for every pair of vertices $u,v$ with $d_s(u)>0>d_s(v)$ sharing an edge (detected exactly by checking that their common active tight inequalities define a face containing no third vertex), we add the intersection ray $d_s(u)v-d_s(v)u$. The open region $\{g:d_h(g)>0\ \forall h\in B\}$ is nonempty if and only if every $h\in B$ is strictly positive at some vertex of the closure (their average then satisfies every strict inequality simultaneously).
+
+For each of the $3^3=27$ markings of a surviving triple $(P_1,P_2,P_3)$, we impose the four strict rejections per agent. Whenever all three polytopes remain nonempty and no allocation of universally acceptable bundles exists, any pair of agents $(j,k)$ able to split $M\setminus S$ into universally acceptable bundles forces agent $i$ to strictly reject $S$ ($d_S>0$). Iteratively adding such necessary cuts resolves every marking, with zero unresolved cases in both models (Table~\ref{tab:poly}). For $m=8$ at threshold~$1$, restricting to the face $g_9=0$ (attaching item~$9$ to item~$1$'s block) leaves $966$ partitions, $368$ feasible rows, $21$ surviving pairs, and \emph{zero} surviving triples for either sign, proving Theorem~\ref{thm:three-nine}.
+
+\begin{table}[t]
+\centering
+\caption{Exact counts in the exhaustive $(3,9)$ polyhedral verification.}
+\label{tab:poly}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Chores ($44/43$) & Goods ($40/39$) \\
+\midrule
+Unlabeled nonempty 3-partitions & $3{,}025$ & $3{,}025$ \\
+Partitions admitting a normalized sorted row & $1{,}224$ & $1{,}224$ \\
+Surviving unordered pairs & $1{,}080$ & $1{,}038$ \\
+Surviving unordered triples & $91$ & $91$ \\
+Markings examined ($91\times27$) & $2{,}457$ & $2{,}457$ \\
+Markings requiring further cuts & $17$ & $19$ \\
+Total further cuts added & $55$ & $46$ \\
+Unresolved markings & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Deterministic query complexity for EF1 and PROP1}\label{sec:query}
+
+For chores, an allocation $X\in\PiPart_n(M)$ is $\EF$ if for every $i,j\in N$, either $X_i=\emptyset$ or $c_i(X_i\setminus\{e\})\le c_i(X_j)$ for some $e\in X_i$; it is $\PROP$ if either $X_i=\emptyset$ or $c_i(X_i\setminus\{e\})\le c_i(M)/n$ for some $e\in X_i$. Every $\EF$ allocation is $\PROP$: removing a maximum-cost item from $X_i$ leaves cost at most $c_i(X_j)$ for every $j$, and averaging over $j\in N$ yields at most $c_i(M)/n$.
+
+\begin{proposition}[Two agents]\label{prop:ef1-two}
+For $n=2$ and $m\ge1$, a deterministic comparison algorithm finds an allocation that is simultaneously $\EF$ and $\PROP$ for chores using at most $\lceil\log_2 m\rceil+2$ comparisons. Conversely, any deterministic comparison algorithm requires at least $\lceil\log_2(m/2)\rceil_+$ comparisons for $\EF$ and $\lceil\log_2(m/4)\rceil_+$ comparisons for $\PROP$ (where $z_+=\max\{z,0\}$).
+\end{proposition}
+
+\begin{proof}
+For the upper bound, fix an item order $1,\ldots,m$ and use binary search with $\lceil\log_2 m\rceil$ queries $\Comp_1(M\setminus\{1,\ldots,k\},\{1,\ldots,k\})$ to locate the first $k\in\{1,\ldots,m\}$ at which $c_1(\{1,\ldots,k\})\ge c_1(\{k+1,\ldots,m\})$ (position $k=m$ always qualifies, and $0$ is a false sentinel). Put $L=\{1,\ldots,k-1\}$, $H=\{k+1,\ldots,m\}$, and $p=c_1(\{k\})$. By choice of $k$, $c_1(L)<c_1(H)+p$ (for $k>1$, and $0\le c_1(H)+p$ for $k=1$) and $c_1(H)\le c_1(L)+p$. One comparison $\Comp_1(L,H)$ identifies the cheaper side; adding item~$k$ to the cheaper side produces a cut $(B_1,B_2)$ in which both sides are $\EF$ for agent~$1$ (the augmented side is at least as costly as the other and dropping $k$ leaves cost at most the other). A final query $\Comp_2(B_1,B_2)$ gives agent~$2$ her cheaper bundle, which satisfies $c_2(X_2)\le c_2(X_1)$, hence is $\EF$. Total queries: $\lceil\log_2 m\rceil+2$.
+
+For the lower bounds, an adversary maintains a candidate set $G\subseteq M$ (initially $G=M$) of $k$ hidden unit-cost chores shared by identical agents. On any query $(X,Y)$, the adversary partitions $G$ into $G_1=G\cap(X\setminus Y)$ and $G_2=G\setminus G_1$, keeps the larger half $G'$, and declares all $k$ unit chores inside $G'$ (so if $G'=G_1$ every item in $G'$ contributes $-1$ to $c(X)-c(Y)$ and the answer is $Y$; if $G'=G_2$ every item in $G'$ contributes $0$ or $+1$ and ties favor $X$). After $d$ queries, $|G|\ge m/2^d$. If $m/2^d>2(k-1)$, some output bundle contains at least $k$ elements of $G$, so placing all $k$ unit chores there leaves residual cost $k-1$ versus $0$ in the other bundle (violating $\EF$ at $k=2$) and residual cost $2>3/2=c(M)/2$ (violating $\PROP$ at $k=3$). Thus $2^d\ge m/2$ for $\EF$ and $2^d\ge m/4$ for $\PROP$.
+\end{proof}
+
+\begin{theorem}[Variable-$n$ chore $\PROP$ and $\EF$ lower bound]\label{thm:var-n}
+For any $n\ge2$ and $m\ge2n$, every deterministic comparison algorithm computing a chore $\PROP$ (and hence $\EF$) allocation uses $\Omega(n\log(m/n))$ queries in the worst case. More precisely, for any integer $t\ge1$ with $2h\le m$ where $h=nt-1$, any deterministic comparison tree has depth
+\[
+  d\;\ge\;\frac{n}{2}\log_2 t-\log_2(2n\sqrt{h}).
+\]
+For bounded $m/n\ge2$ ($t=1$), $d\ge n-1-\log_2(2n\sqrt{n-1})$.
+\end{theorem}
+
+\begin{proof}
+Fix $t\ge1$ with $2h\le m$, $h=nt-1$, and restrict to identical-agent profiles in which an $h$-subset $H$ of $2h$ active items has cost~$1$ each and all remaining $m-h$ items cost~$0$. The proportional share is $h/n=t-1/n$. If any agent receives at least $t+1$ items of $H$, removing one item leaves cost at least $t>t-1/n$, violating $\PROP$. Since $\sum_{i=1}^n |X_i\cap H|=h=nt-1$, an allocation $X$ succeeds on $H$ if and only if its active counts $(|X_1\cap H|,\ldots,|X_n\cap H|)$ take one coordinate equal to $t-1$ and the remaining $n-1$ coordinates equal to $t$ (at most $n$ valid count vectors).
+
+Draw $H$ uniformly from all $\binom{2h}{h}$ $h$-subsets of the $2h$ active items. Equivalently, assign independent fair Bernoulli$(1/2)$ bits to the $2h$ active items and condition on their sum equaling $h$. First, for $b_k=\binom{2k}{k}4^{-k}$ ($k\ge1$), $b_{k+1}/b_k=(2k+1)/(2k+2)$ and induction yields $1/(2\sqrt{k})\le b_k\le 1/\sqrt{2k+1}$, while the maximum binomial mass at odd $s=2k+1$ equals $b_{k+1}\le 1/\sqrt{2k+3}<1/\sqrt{s+1}$. Thus the conditioning event has probability $b_h\ge 1/(2\sqrt{h})$.
+
+Now fix a single output allocation $X$ at a leaf of a depth-$d$ binary comparison tree, and let $s_i$ be the number of active items in $X_i$. If $X$ can succeed on any $H$, then $s_i\ge t-1$ for all $i$. Before conditioning, the active counts in $X_1,\ldots,X_n$ are independent $\bin(s_i,1/2)$ random variables, each having maximum point probability at most $1/\sqrt{s_i+1}\le 1/\sqrt{t}$. Summing over the $n$ valid count vectors and dividing by the conditioning probability $b_h\ge 1/(2\sqrt{h})$ bounds the conditional success probability of $X$ by
+\[
+  \Pr[X\text{ succeeds}]\;\le\;\frac{n\,t^{-n/2}}{1/(2\sqrt{h})}
+  \;=\;2n\sqrt{h}\,t^{-n/2}.
+\]
+Because a depth-$d$ binary comparison tree has at most $2^d$ leaves whose successful input sets must cover all $\binom{2h}{h}$ inputs, union bound gives $2^d\cdot 2n\sqrt{h}\,t^{-n/2}\ge 1$, hence $d\ge \frac{n}{2}\log_2 t-\log_2(2n\sqrt{h})$. Taking $t=\lfloor m/(2n)\rfloor$ yields $\Omega(n\log(m/n))$ when $m/n$ grows. For $t=1$ ($h=n-1$, valid when $m\ge2n$), any valid count vector has $n-1$ coordinates equal to $1$; since $s_i\ge1$ whenever the coordinate is $1$ and $\Pr[\bin(s_i,1/2)=1]\le 1/2$ for every $s_i\ge1$, each valid vector has unconditioned probability at most $2^{-(n-1)}$, giving $\Pr[X\text{ succeeds}]\le 2n\sqrt{n-1}\,2^{-(n-1)}$ and $d\ge n-1-\log_2(2n\sqrt{n-1})=\Omega(n)$.
+\end{proof}
+
+\section{Verification and scope}\label{sec:verif}
+
+Two independent verification artifacts accompany this manuscript:
+\begin{itemize}
+\item \textbf{Exact Python verifier (\texttt{scripts/verify.py}).} Using only Python integers, exact rationals (\texttt{fractions.Fraction}), and exact homogeneous polytope vertices, the verifier checks all four base profiles and boundary edits, the strict common rankings for $K=10^8$, the eight-inequality dual for Theorem~\ref{thm:v2-exact}, all $23^4=279{,}841$ profiles in the $\pm1$ four-agent grid, the complete $(3,8)$ and $(3,9)$ polyhedral eliminations of Theorem~\ref{thm:three-nine}, and all $3^{10}=59{,}049$ five-item ternary pairs for two-agent $\EF$/$\PROP$ and cut-and-choose $\MMS$. Its output reproduces \texttt{scripts/results.txt} identically.
+\item \textbf{End-to-end Lean~4 formalization (\texttt{lean/EndToEnd.lean}).} Starting from raw additive valuations $\text{Fin }n\to\text{Fin }m\to\mathbb{R}$, labeled allocations, $\MMS$, and bundle-ranking equivalence classes, Lean~4 checks Lemma~\ref{lem:threshold} (including Observation~4.13 and row-mixing), Proposition~\ref{prop:two} ($n=2$ distortion~$1$ for all $m$), Proposition~\ref{prop:finite-red}, Lemma~\ref{lem:refine} and all four lower-bound theorems ($44/43$, $40/39$, $31/30$, $21/20$, and the $4/1677$ separation), Theorem~\ref{thm:v2-exact} (exact $31/30$ upper bound on $R_{\mathrm{v2}}$), the ordered equal-weight reduction of Section~\ref{sec:nine}, and Proposition~\ref{prop:ef1-two} and Theorem~\ref{thm:var-n} (with explicit comparison-tree depth bounds). The exhaustive $(3,8)$ and $(3,9)$ polyhedral vertex-and-cut loops of Theorem~\ref{thm:three-nine} and the $279{,}841$-profile $\pm1$ grid check remain verified by the exact Python script rather than Lean kernel reduction.
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
